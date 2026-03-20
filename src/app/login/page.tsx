@@ -1,11 +1,12 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 
 import { Container } from '@/components/layout/Container'
 import { Button } from '@/components/ui/Button'
 import dummyUsers from '@/data/dummy-users.json'
+import { responseCookiesToRequestCookies } from 'next/dist/server/web/spec-extension/adapters/request-cookies'
 
 export default function LoginPage() {
   const router = useRouter()
@@ -13,34 +14,71 @@ export default function LoginPage() {
   const [password, setPassword] = useState('')
   const [rememberMe, setRememberMe] = useState(false)
   const [error, setError] = useState('')
-  const [isLoading, setIsLoading] = useState(false)
+  const [isLoading, setIsLoading] = useState(true)
 
+  useEffect(() => {
+    // Check if user is logged in
+    const userData = localStorage.getItem('user') || sessionStorage.getItem('user')
+
+    if (userData) {
+      router.push('/dashboard')
+    }
+
+    setIsLoading(false)
+  }, [router])
+
+  // const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError('')
     setIsLoading(true)
 
     // Simulate API delay
-    await new Promise((resolve) => setTimeout(resolve, 800))
+    // await new Promise((resolve) => setTimeout(resolve, 800))
 
-    const user = dummyUsers.users.find(
-      (u) => u.email === email && u.password === password
-    )
+    const fetchingUser = async () => {
+      try {
+        const response = await fetch('http://localhost:3000/api/auth/login', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            email: email,
+            password: password
+          })
+        })
+        const data = await response.json();
+        const dataUser = data.data.user
+        const token = data.data.tokens.accessToken
+        return { dataUser, token }
+      } catch (err) {
+        console.error(err)
+      }
+    }
 
-    if (user) {
+    const test = await fetchingUser();
+    const dataUser = test?.dataUser
+    const token = test?.token
+
+
+    if (dataUser) {
       // Store user data (in real app, use secure HTTP-only cookies)
-      const userData = {
-        id: user.id,
-        email: user.email,
-        name: user.name,
-        role: user.role,
-        avatar: user.avatar,
+      // send cookie server nextjs
+      try {
+        await fetch("/api/set-token", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ token: token }), // Kirim token ke Next.js
+        });
+      } catch (err) {
+        console.error(err)
       }
 
       if (rememberMe) {
-        localStorage.setItem('user', JSON.stringify(userData))
+        localStorage.setItem('user', JSON.stringify(dataUser))
       } else {
-        sessionStorage.setItem('user', JSON.stringify(userData))
+        sessionStorage.setItem('user', JSON.stringify(dataUser))
       }
 
       router.push('/dashboard')
@@ -49,6 +87,17 @@ export default function LoginPage() {
     }
 
     setIsLoading(false)
+  }
+
+  if (isLoading) {
+    return (
+      <main className="flex min-h-screen items-center justify-center">
+        <div className="text-center">
+          <div className="mx-auto h-12 w-12 animate-spin rounded-full border-b-2 border-primary-600"></div>
+          <p className="mt-4 text-gray-600">Loading...</p>
+        </div>
+      </main>
+    )
   }
 
   return (

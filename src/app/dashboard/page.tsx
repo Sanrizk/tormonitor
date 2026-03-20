@@ -36,8 +36,86 @@ export default function DashboardPage() {
   const handleLogout = () => {
     localStorage.removeItem('user')
     sessionStorage.removeItem('user')
+
+    const checkToken = async () => {
+      try {
+        const response = await fetch("/api/check-token", {
+          method: "GET",
+        });
+
+        if (!response.ok) {
+          throw new Error("Gagal mengecek token");
+        }
+
+        const data = await response.json();
+        return data.token;
+      } catch (error) {
+        console.error("Error:", error);
+      }
+    };
+
+    (async () => {
+      try {
+        const response = await fetch("/api/remove-token", {
+          method: "DELETE",
+          body: JSON.stringify({token: await checkToken()})
+        });
+
+        if(!response.ok) {
+          throw new Error("Token tidak ada");
+        }
+
+        const data = await response.json();
+        console.log(data);
+      } catch (error) {
+        console.error("Error: ", error);
+      }
+    })();
+
     router.push('/login')
   }
+
+  // useEffect(() => {
+  //   const checkToken = async () => {
+  //     try {
+  //       const response = await fetch("/api/check-token", {
+  //         method: "GET",
+  //       });
+
+  //       if (!response.ok) {
+  //         throw new Error("Gagal mengecek token");
+  //       }
+
+  //       const data = await response.json();
+  //       console.log(data);
+  //     } catch (error) {
+  //       console.error("Error:", error);
+  //     }
+  //   };
+
+  //   checkToken();
+  // }, []);
+
+  // useEffect(() => {
+  //   const delToken = async () => {
+  //     try {
+  //       const response = await fetch("/api/remove-token", {
+  //         method: "DELETE",
+  //       });
+
+  //       if(!response.ok) {
+  //         throw new Error("Token tidak ada");
+  //       }
+
+  //       const data = await response.json();
+  //       console.log(data);
+  //     } catch (error) {
+  //       console.error("Error: ", error);
+  //     }
+  //   }
+
+  //   delToken();
+  // }, [])
 
   if (isLoading) {
     return (
