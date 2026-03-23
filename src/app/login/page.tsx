@@ -15,6 +15,7 @@ export default function LoginPage() {
   const [rememberMe, setRememberMe] = useState(false)
   const [error, setError] = useState('')
   const [isLoading, setIsLoading] = useState(true)
+  const publicApi = process.env.NEXT_PUBLIC_API_URL
 
   useEffect(() => {
     // Check if user is logged in
@@ -25,6 +26,8 @@ export default function LoginPage() {
     }
 
     setIsLoading(false)
+
+    console.log(publicApi)
   }, [router])
 
   // const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -38,7 +41,7 @@ export default function LoginPage() {
 
     const fetchingUser = async () => {
       try {
-        const response = await fetch('http://localhost:3000/api/auth/login', {
+        const response = await fetch(publicApi + 'auth/login', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json'
