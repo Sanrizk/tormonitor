@@ -1,11 +1,10 @@
-'use client'
-
 import { useEffect, useState } from 'react'
-import { useRouter } from 'next/navigation'
+import { useNavigate } from 'react-router-dom'
 
 import { Container } from '@/components/layout/Container'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
+import { ChatWidget } from '@/components/chat'
 
 interface User {
   id: string
@@ -16,7 +15,7 @@ interface User {
 }
 
 export default function DashboardPage() {
-  const router = useRouter()
+  const navigate = useNavigate()
   const [user, setUser] = useState<User | null>(null)
   const [isLoading, setIsLoading] = useState(true)
 
@@ -27,95 +26,48 @@ export default function DashboardPage() {
     if (userData) {
       setUser(JSON.parse(userData))
     } else {
-      router.push('/login')
+      navigate('/login')
     }
 
     setIsLoading(false)
-  }, [router])
+  }, [navigate])
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     localStorage.removeItem('user')
     sessionStorage.removeItem('user')
 
-    const checkToken = async () => {
-      try {
-        const response = await fetch("/api/check-token", {
-          method: "GET",
-        });
+    // Check and remove token via API
+    // const checkToken = async () => {
+    //   try {
+    //     const response = await fetch('/api/check-token', {
+    //       method: 'GET',
+    //     })
 
-        if (!response.ok) {
-          throw new Error("Gagal mengecek token");
-        }
+    //     if (!response.ok) {
+    //       throw new Error('Gagal mengecek token')
+    //     }
 
-        const data = await response.json();
-        return data.token;
-      } catch (error) {
-        console.error("Error:", error);
-      }
-    };
+    //     const data = await response.json()
+    //     return data.token
+    //   } catch (error) {
+    //     console.error('Error:', error)
+    //   }
+    // }
 
-    (async () => {
-      try {
-        const response = await fetch("/api/remove-token", {
-          method: "DELETE",
-          body: JSON.stringify({token: await checkToken()})
-        });
+    // try {
+    //   const token = await checkToken()
+    //   await fetch('/api/remove-token', {
+    //     method: 'DELETE',
+    //     headers: { 'Content-Type': 'application/json' },
+    //     body: JSON.stringify({ token }),
+    //   })
+    // } catch (error) {
+    //   console.error('Error:', error)
+    // }
 
-        if(!response.ok) {
-          throw new Error("Token tidak ada");
-        }
-
-        const data = await response.json();
-        console.log(data);
-      } catch (error) {
-        console.error("Error: ", error);
-      }
-    })();
-
-    router.push('/login')
+    localStorage.removeItem('token')
+    navigate('/login')
   }
-
-  // useEffect(() => {
-  //   const checkToken = async () => {
-  //     try {
-  //       const response = await fetch("/api/check-token", {
-  //         method: "GET",
-  //       });
-
-  //       if (!response.ok) {
-  //         throw new Error("Gagal mengecek token");
-  //       }
-
-  //       const data = await response.json();
-  //       console.log(data);
-  //     } catch (error) {
-  //       console.error("Error:", error);
-  //     }
-  //   };
-
-  //   checkToken();
-  // }, []);
-
-  // useEffect(() => {
-  //   const delToken = async () => {
-  //     try {
-  //       const response = await fetch("/api/remove-token", {
-  //         method: "DELETE",
-  //       });
-
-  //       if(!response.ok) {
-  //         throw new Error("Token tidak ada");
-  //       }
-
-  //       const data = await response.json();
-  //       console.log(data);
-  //     } catch (error) {
-  //       console.error("Error: ", error);
-  //     }
-  //   }
-
-  //   delToken();
-  // }, [])
 
   if (isLoading) {
     return (
@@ -296,7 +248,11 @@ export default function DashboardPage() {
             <p className="text-sm text-gray-600">Role Pengguna</p>
           </Card>
         </div>
+
       </Container>
+
+      {/* Fixed Chat Widget - Reusable Component */}
+      <ChatWidget position="bottom-right" />
     </main>
   )
 }

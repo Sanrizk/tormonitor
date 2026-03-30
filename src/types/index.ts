@@ -20,11 +20,3 @@ export interface PaginatedResponse<T> {
   limit: number
   totalPages: number
 }
-
-// Extend Next.js types
-declare module 'next' {
-  export interface Metadata {
-    title?: string | { default: string; template: string }
-    description?: string
-  }
-}

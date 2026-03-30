@@ -1,5 +1,5 @@
 import { ButtonHTMLAttributes, ReactNode } from 'react'
-import Link from 'next/link'
+import { Link } from 'react-router-dom'
 import { cn } from '@/lib/cn'
 
 type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger'
@@ -68,13 +68,25 @@ export function Button({
 
   if (href) {
     const linkProps = props as React.AnchorHTMLAttributes<HTMLAnchorElement>
+
+    if (external) {
+      return (
+        <a
+          href={href}
+          className={classes}
+          target="_blank"
+          rel="noopener noreferrer"
+          {...linkProps}
+        >
+          {children}
+        </a>
+      )
+    }
+
     return (
       <Link
-        href={href}
+        to={href}
         className={classes}
-        {...(external
-          ? { target: '_blank', rel: 'noopener noreferrer' }
-          : {})}
         {...linkProps}
       >
         {children}
